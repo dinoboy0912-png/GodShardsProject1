@@ -1,35 +1,3 @@
-package dev.godshards;
-import org.bukkit.*;
-import org.bukkit.entity.*;
-import org.bukkit.event.*;
-import org.bukkit.event.entity.*;
-import org.bukkit.event.player.*;
-import org.bukkit.potion.*;
-import org.bukkit.util.Vector;
-import java.util.*;
-import static dev.godshards.Godshards.God.*;
-/** Redesigned gameplay engine. All timers run on the server thread. */
-final class AbilityEngine implements Listener {
- private final Godshards plugin;
- record Spec(Godshards.God god,String id,int seconds){}
- record Hybrid(String id,String name,int seconds,int radius){}
- record Active(Player p,Godshards.God[] gods,String id,Location center,long end){}
- private final Map<String,Spec> standards=new LinkedHashMap<>();
- private final Map<String,Hybrid> hybrids=new LinkedHashMap<>();
- private final List<Active> active=new ArrayList<>();
- private final Map<UUID,Double> damage=new HashMap<>();
- private final Map<UUID,Integer> hits=new HashMap<>(), arrows=new HashMap<>();
- private final Map<UUID,Deque<Snapshot>> history=new HashMap<>();
- private final Map<UUID,Long> disarmed=new HashMap<>(), fallSafe=new HashMap<>();
- private final Map<UUID,Shot> shots=new HashMap<>();
- private final Map<UUID,Long> healingBlocked=new HashMap<>();
- private final Map<World,Weather> weather=new HashMap<>();
- private final Map<World,Clock> clocks=new HashMap<>();
- record Weather(boolean storm,boolean thunder,int weatherTicks,int thunderTicks,long end){}
- record Clock(long time,boolean daylight,long end){}
- record Snapshot(long time,Location pos,double health){}
- record Shot(Player owner,Location start,String id){}
- AbilityEngine(Godshards p){plugin=p;
   add(ZEUS,"thunderbolt",30,"stormcaller",480);add(POSEIDON,"oceans_grasp",65,"flood",180);add(HADES,"deaths_domain",180,"soul_exchange",120);add(HERMES,"windstep",30,"afterimage",120);add(ARES,"disarm",90,"rage_mode",180);add(DEMETER,"entanglement",90,"thorn_barrier",120);add(APOLLO,"divine_sunrise",480,"heavenly_arrow",90);add(ARTEMIS,"eternal_hunt",480,"phantom_moon",180);add(CRONUS,"temporal_reversal",300,"temporal_dominion",180);
   h("zeus_poseidon","Perfect Tempest",25,32);h("zeus_hades","Underworld Tempest",30,25);h("zeus_hermes","Living Lightning",25,15);h("zeus_ares","Thunderous Warfare",20,5);h("zeus_demeter","Stormroot Sanctuary",30,25);h("zeus_apollo","Heaven's Judgment",25,30);h("zeus_artemis","Thunder Moon",120,30);
   h("poseidon_hades","Abyssal Kingdom",30,25);h("poseidon_hermes","Riptide Rush",25,5);h("poseidon_ares","Wrath of the Ocean",30,25);h("poseidon_demeter","Sacred Waters",30,25);h("poseidon_apollo","Blessed Ocean",30,25);h("poseidon_artemis","Lunar Tide",20,25);
@@ -64,7 +32,7 @@ final class AbilityEngine implements Listener {
  @SuppressWarnings("deprecation") @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void trueDamage(EntityDamageByEntityEvent e){if(!(e.getDamager() instanceof Player p)||!damage.containsKey(p.getUniqueId()))return;e.setDamage(damage.get(p.getUniqueId()));for(var mod:EntityDamageEvent.DamageModifier.values())if(mod!=EntityDamageEvent.DamageModifier.BASE&&mod!=EntityDamageEvent.DamageModifier.ABSORPTION&&e.isApplicable(mod))e.setDamage(mod,0);if(e.isApplicable(EntityDamageEvent.DamageModifier.ABSORPTION)&&e.getEntity() instanceof LivingEntity l)e.setDamage(EntityDamageEvent.DamageModifier.ABSORPTION,-Math.min(l.getAbsorptionAmount(),e.getDamage()));}
  void addHitBonus(EntityDamageByEntityEvent e,Player p,LivingEntity target,double hp){Bukkit.getScheduler().runTask(plugin,()->hurt(p,target,hp/2,false));}
  private void weather(Player p,int s){World w=p.getWorld();if(w.getEnvironment()!=World.Environment.NORMAL)return;long until=now()+s*1000L;var old=weather.get(w);if(old==null)weather.put(w,new Weather(w.hasStorm(),w.isThundering(),w.getWeatherDuration(),w.getThunderDuration(),until));else weather.put(w,new Weather(old.storm(),old.thunder(),old.weatherTicks(),old.thunderTicks(),Math.max(until,old.end())));w.setStorm(true);w.setThundering(true);w.setWeatherDuration(s*20+40);w.setThunderDuration(s*20+40);}
- private void night(Player p,int s){World w=p.getWorld();if(w.getEnvironment()!=World.Environment.NORMAL)return;long until=now()+s*1000L;var old=clocks.get(w);if(old==null)clocks.put(w,new Clock(w.getTime(),Boolean.TRUE.equals(w.getGameRuleValue(GameRule.DO_DAYLIGHT_CYCLE)),until));else clocks.put(w,new Clock(old.time(),old.daylight(),Math.max(old.end(),until)));w.setTime(18000);w.setGameRule(GameRule.DO_DAYLIGHT_CYCLE,false);}
+ private void night(Player p,int s){World w=p.getWorld();if(w.getEnvironment()!=World.Environment.NORMAL)return;long until=now()+s*1000L;var old=clocks.get(w);if(old==null)clocks.put(w,new Clock(w.getTime(),Boolean.TRUE.equals(w.getGameRuleValue(GameRule.ADVANCE_TIME)),until));else clocks.put(w,new Clock(old.time(),old.daylight(),Math.max(old.end(),until)));w.setTime(18000);w.setGameRule(GameRule.ADVANCE_TIME,false);}
  private void start(Player p,Godshards.God[] gs,String id,int secs){active.add(new Active(p,gs,id,p.getLocation().clone(),now()+secs*1000L));}
  private void dash(Player p,int blocks){Vector v=p.getLocation().getDirection().setY(0);if(v.lengthSquared()>0){p.setVelocity(v.normalize().multiply(Math.min(3,blocks/4.0)).setY(.15));fallSafe.put(p.getUniqueId(),now()+5000);}}
  void cast(Player p,String input){String id=input.toLowerCase(Locale.ROOT);Spec s=standards.get(id);if(s==null||!allowed(p)||!plugin.holds(p,s.god())){p.sendMessage("Hold the required Godshard in an enabled area.");return;}var g=s.god();var gs=new Godshards.God[]{g};boolean m=max(p,g);LivingEntity t=null;
@@ -116,6 +84,7 @@ final class AbilityEngine implements Listener {
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void incoming(EntityDamageEvent e){if(!(e.getEntity() instanceof Player p))return;if(e.getCause()==EntityDamageEvent.DamageCause.FALL&&fallSafe.getOrDefault(p.getUniqueId(),0L)>now()){e.setCancelled(true);return;}if(e.getFinalDamage()>=p.getHealth()&&plugin.holds(p,APOLLO)&&plugin.data.getBoolean("sunrise."+p.getUniqueId())){plugin.data.set("sunrise."+p.getUniqueId(),null);if(plugin.save()){e.setCancelled(true);p.setHealth(p.getMaxHealth());}}}
  @EventHandler public void quit(PlayerQuitEvent e){UUID id=e.getPlayer().getUniqueId();active.removeIf(a->{if(!a.p().getUniqueId().equals(id))return false;heavenDamage.remove(a);return true;});hits.remove(id);arrows.remove(id);history.remove(id);}
  private void restore(World w,Weather x){w.setStorm(x.storm());w.setThundering(x.thunder());w.setWeatherDuration(x.weatherTicks());w.setThunderDuration(x.thunderTicks());}
- private void restore(World w,Clock x){w.setTime(x.time());w.setGameRule(GameRule.DO_DAYLIGHT_CYCLE,x.daylight());}
+ private void restore(World w,Clock x){w.setTime(x.time());w.setGameRule(GameRule.ADVANCE_TIME,x.daylight());}
  void cleanup(){weather.forEach(this::restore);clocks.forEach(this::restore);active.clear();heavenDamage.clear();}
 }
+

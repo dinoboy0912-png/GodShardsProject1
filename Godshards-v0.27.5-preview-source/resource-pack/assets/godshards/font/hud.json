@@ -1,0 +1,85 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "godshards:font/zeus.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        "\ue100"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "godshards:font/poseidon.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        "\ue101"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "godshards:font/hades.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        "\ue102"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "godshards:font/hermes.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        "\ue103"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "godshards:font/ares.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        "\ue104"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "godshards:font/demeter.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        "\ue105"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "godshards:font/apollo.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        "\ue106"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "godshards:font/artemis.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        "\ue107"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "godshards:font/cronus.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        "\ue108"
+      ]
+    }
+  ]
+}

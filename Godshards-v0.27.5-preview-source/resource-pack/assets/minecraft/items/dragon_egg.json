@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/dragon_egg"
+    },
+    "entries": [
+      {
+        "threshold": 1009,
+        "model": {
+          "type": "minecraft:model",
+          "model": "godshards:item/cronus"
+        }
+      },
+      {
+        "threshold": 1010,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:block/dragon_egg"
+        }
+      }
+    ]
+  }
+}

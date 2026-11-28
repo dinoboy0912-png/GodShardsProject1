@@ -1,3 +1,35 @@
+package dev.godshards;
+import org.bukkit.*;
+import org.bukkit.entity.*;
+import org.bukkit.event.*;
+import org.bukkit.event.entity.*;
+import org.bukkit.event.player.*;
+import org.bukkit.potion.*;
+import org.bukkit.util.Vector;
+import java.util.*;
+import static dev.godshards.Godshards.God.*;
+/** Redesigned gameplay engine. All timers run on the server thread. */
+final class AbilityEngine implements Listener {
+ private final Godshards plugin;
+ record Spec(Godshards.God god,String id,int seconds){}
+ record Hybrid(String id,String name,int seconds,int radius){}
+ record Active(Player p,Godshards.God[] gods,String id,Location center,long end){}
+ private final Map<String,Spec> standards=new LinkedHashMap<>();
+ private final Map<String,Hybrid> hybrids=new LinkedHashMap<>();
+ private final List<Active> active=new ArrayList<>();
+ private final Map<UUID,Double> damage=new HashMap<>();
+ private final Map<UUID,Integer> hits=new HashMap<>(), arrows=new HashMap<>();
+ private final Map<UUID,Deque<Snapshot>> history=new HashMap<>();
+ private final Map<UUID,Long> disarmed=new HashMap<>(), fallSafe=new HashMap<>();
+ private final Map<UUID,Shot> shots=new HashMap<>();
+ private final Map<UUID,Long> healingBlocked=new HashMap<>();
+ private final Map<World,Weather> weather=new HashMap<>();
+ private final Map<World,Clock> clocks=new HashMap<>();
+ record Weather(boolean storm,boolean thunder,int weatherTicks,int thunderTicks,long end){}
+ record Clock(long time,boolean daylight,long end){}
+ record Snapshot(long time,Location pos,double health){}
+ record Shot(Player owner,Location start,String id){}
+ AbilityEngine(Godshards p){plugin=p;
   add(ZEUS,"thunderbolt",30,"stormcaller",480);add(POSEIDON,"oceans_grasp",65,"flood",180);add(HADES,"deaths_domain",180,"soul_exchange",120);add(HERMES,"windstep",30,"afterimage",120);add(ARES,"disarm",90,"rage_mode",180);add(DEMETER,"entanglement",90,"thorn_barrier",120);add(APOLLO,"divine_sunrise",480,"heavenly_arrow",90);add(ARTEMIS,"eternal_hunt",480,"phantom_moon",180);add(CRONUS,"temporal_reversal",300,"temporal_dominion",180);
   h("zeus_poseidon","Perfect Tempest",25,32);h("zeus_hades","Underworld Tempest",30,25);h("zeus_hermes","Living Lightning",25,15);h("zeus_ares","Thunderous Warfare",20,5);h("zeus_demeter","Stormroot Sanctuary",30,25);h("zeus_apollo","Heaven's Judgment",25,30);h("zeus_artemis","Thunder Moon",120,30);
   h("poseidon_hades","Abyssal Kingdom",30,25);h("poseidon_hermes","Riptide Rush",25,5);h("poseidon_ares","Wrath of the Ocean",30,25);h("poseidon_demeter","Sacred Waters",30,25);h("poseidon_apollo","Blessed Ocean",30,25);h("poseidon_artemis","Lunar Tide",20,25);

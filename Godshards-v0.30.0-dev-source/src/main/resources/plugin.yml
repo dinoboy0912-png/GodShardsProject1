@@ -1,0 +1,111 @@
+name: Godshards
+version: 0.30.0-dev-SNAPSHOT
+main: dev.godshards.Godshards
+api-version: '1.21'
+softdepend: [WorldGuard, WorldEdit]
+commands:
+  godshard:
+    description: Open the operator dashboard or authorized OmniBlade self-grant
+  info:
+    description: Godshards info
+    permission: godshards.info
+  abilities:
+    description: Godshards abilities
+    permission: godshards.abilities
+  quests:
+    description: Godshards quests
+    permission: godshards.quests
+  offer:
+    description: Godshards offer
+    permission: godshards.offer
+  ally:
+    description: Godshards ally
+    permission: godshards.ally
+  select:
+    description: Godshards select
+    permission: godshards.select
+  ascension:
+    description: Godshards ascension
+    permission: godshards.ascension
+  cast:
+    description: Godshards cast
+    permission: godshards.cast
+  ability:
+    description: Godshards ability
+  ultimate:
+    description: Godshards ultimate
+    permission: godshards.ultimate
+  hybrid:
+    description: Godshards hybrid
+    permission: godshards.hybrid
+  controls:
+    description: Godshards controls
+    permission: godshards.controls
+  primary:
+    description: Godshards primary
+    permission: godshards.cast
+  secondary:
+    description: Godshards secondary
+    permission: godshards.cast
+permissions:
+  godshards.controls:
+    default: true
+  godshards.quests:
+    default: true
+  godshards.offer:
+    default: true
+  godshards.admin.altar:
+    default: op
+  godshards.menu:
+    default: op
+  godshards.ally:
+    default: true
+  godshards.info:
+    default: true
+  godshards.favor:
+    default: true
+  godshards.cast:
+    default: true
+  godshards.ultimate:
+    default: true
+  godshards.hybrid:
+    default: true
+  godshards.ascension:
+    default: true
+  godshards.select:
+    default: true
+  godshards.abilities:
+    default: true
+  godshards.cooldowns:
+    default: true
+  godshards.admin.placement:
+    default: op
+
+  godshards.admin.event:
+    default: op
+  godshards.admin.recover:
+    default: op
+  godshards.admin.favor:
+    default: op
+
+  godshards.admin.inspect:
+    default: op
+
+  godshards.admin.replace:
+    default: op
+
+  godshards.admin.reload:
+    default: op
+  godshards.admin.announce:
+    default: op
+
+  godshards.admin.give:
+    description: Grant yourself a unique Godshard
+    default: op
+
+  godshards.admin.cooldowns:
+    description: Reset cooldowns for testing
+    default: op
+  godshards.admin.reset:
+    description: Reset Chaos or the Godshards season
+    default: op
